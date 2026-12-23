@@ -18,3 +18,16 @@ test_that("broom methods", {
     NA
   )
 })
+
+test_that("crr() and tidy.tidycrr() preserve full p-value precision", {
+  old_digits <- options(digits = 7)
+  on.exit(options(old_digits), add = TRUE)
+
+  crr_default <- crr(Surv(ttdeath, death_cr) ~ age + grade, trial)
+  expected_p <- 2 * stats::pnorm(abs(crr_default$tidy$statistic), lower.tail = FALSE)
+
+  expect_equal(crr_default$tidy$p.value, expected_p)
+  expect_equal(tidy(crr_default)$p.value, expected_p)
+  expect_equal(tidy(crr_default, exponentiate = TRUE, conf.int = TRUE)$p.value, expected_p)
+  expect_false(isTRUE(all.equal(crr_default$tidy$p.value, signif(expected_p, 2))))
+})

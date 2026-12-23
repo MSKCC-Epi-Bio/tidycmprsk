@@ -30,12 +30,29 @@ tidy.tidycrr <- function(x,
                          exponentiate = FALSE,
                          conf.int = FALSE,
                          conf.level = x$conf.level, ...) {
+  tidy_crr(
+    x$cmprsk,
+    exponentiate = exponentiate,
+    conf.int = conf.int,
+    conf.level = conf.level,
+    ...
+  )
+}
+
+tidy_crr <- function(x,
+                     exponentiate = FALSE,
+                     conf.int = FALSE,
+                     conf.level = 0.95, ...) {
   df_tidy <-
     broom::tidy(
-      x$cmprsk,
+      x,
       exponentiate = exponentiate,
       conf.int = conf.int,
       conf.level = conf.level, ...
+    ) %>%
+    mutate(
+      # cmprsk::summary.crr() rounds p-values based on options("digits")
+      p.value = 2 * stats::pnorm(abs(.data$statistic), lower.tail = FALSE)
     )
 
   if (isTRUE(conf.int)) {
