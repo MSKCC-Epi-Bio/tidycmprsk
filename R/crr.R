@@ -155,7 +155,7 @@ crr_impl <- function(predictors, outcomes, failcode, conf.level) {
       failcode = failcode
     )
 
-  tidy <- broom::tidy(crr_fit, conf.int = TRUE, conf.level = conf.level)
+  tidy <- tidy_crr(crr_fit, conf.int = TRUE, conf.level = conf.level)
 
   coefs <- tidy$estimate
   coef_names <- tidy$term
